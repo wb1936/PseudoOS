@@ -123,6 +123,9 @@ export function planApp(prompt, options = {}) {
   const label = words.length ? titleCase(words.slice(0, 2).join(' ')) : DEFAULT_WORDS[archetype];
   const title = new RegExp(SUFFIX[archetype].split(' ')[0], 'i').test(label) ? label : `${label} ${SUFFIX[archetype]}`;
   const research = [...RESEARCH[archetype]];
+  const subject = archetype === 'layers' && lower.match(/\bsubject(?: cutout)?(?: opacity)?(?: at| to| of|:)?\s+(100|\d{1,2})\s*%/);
+  const subjectOpacity = subject ? Number(subject[1]) / 100 : 0.9;
+  if (subject) research.push(`Start the subject cutout at ${subject[1]}% opacity.`);
   if (picked.hits.length) research.push(`Matched local keywords: ${picked.hits.join(', ')}.`);
   if (fallback) research.push('No archetype keywords matched; defaulted to the flow archetype — a more specific prompt switches archetype.');
   if (/4k|1080|60\s?fps|24\s?fps|30\s?fps/.test(lower)) research.push('Prompt mentions resolution or frame rate; fps stays metadata beside second-based clip times.');
@@ -134,6 +137,7 @@ export function planApp(prompt, options = {}) {
     title,
     id: `${archetype}-${base}`,
     accent: ACCENTS[archetype],
+    ...(archetype === 'layers' ? { subjectOpacity } : {}),
     keywords: picked.hits,
     scores: Object.fromEntries(scores.map((s) => [s.archetype, s.hits.length])),
     fallback,
@@ -145,7 +149,10 @@ export function planApp(prompt, options = {}) {
 function initialState(plan) {
   const template = ENTITIES[plan.archetype]();
   if (plan.archetype === 'timeline') return { type: 'timeline', fps: 30, duration: 24, playhead: 0, tracks: template.tracks };
-  if (plan.archetype === 'layers') return { type: 'layers', width: 1920, height: 1080, layers: template.layers };
+  if (plan.archetype === 'layers') {
+    template.layers.find(layer => layer.id === 'subject').opacity = plan.subjectOpacity;
+    return { type: 'layers', width: 1920, height: 1080, layers: template.layers };
+  }
   return { type: 'flow', context: { amount: 240, vip: true, region: 'eu' }, nodes: template.nodes, edges: template.edges, runs: [] };
 }
 

@@ -2983,8 +2983,11 @@ document.getElementById('store-categories')?.addEventListener('click', (e) => {
   const b = e.target.closest('[data-store-cat]');
   if (!b) return;
   const prompt = document.getElementById('store-prompt');
-  if (prompt) { prompt.value = b.dataset.storeCat; prompt.focus(); }
-  document.getElementById('store-generate')?.click();
+  if (prompt) {
+    prompt.value = b.dataset.storeCat;
+    prompt.dispatchEvent(new Event('input', { bubbles: true }));
+    prompt.focus();
+  }
 });
 initStore();
 

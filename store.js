@@ -159,11 +159,12 @@ export function mount(root, options = {}) {
       make('h2', { id: 'store-title', text: 'Add apps' }),
       make('span', { class: 'store-sim', text: 'Simulated Store' }),
     ]),
-    make('p', { class: 'store-sub', text: 'Describe an app. It is planned and built offline by the local app factory, then installed into PseudoOS.' }),
+    make('p', { class: 'store-sub', text: 'Choose a starting point or type a brief. Review the local template before you build.' }),
     make('div', { class: 'store-prompt-row' }, [
       make('textarea', { id: 'store-prompt', class: 'store-prompt', rows: '2', placeholder: 'e.g. a timeline video editor for a wedding film studio', 'aria-label': 'Describe the app you want' }),
       make('button', { id: 'store-generate', class: 'store-btn', type: 'button', text: 'Generate app' }),
     ]),
+    make('div', { id: 'store-plan', hidden: true, style: 'border-left:3px solid #08745f;padding:9px;background:#edf7f5;color:#173d38;line-height:1.5;overflow-wrap:anywhere' }),
     make('ol', { id: 'store-progress', class: 'store-progress', 'aria-live': 'polite', 'aria-label': 'Generation progress' }),
     make('p', { id: 'store-status', class: 'store-status', role: 'status' }),
     make('div', { id: 'store-cards', class: 'store-cards' }),
@@ -172,6 +173,28 @@ export function mount(root, options = {}) {
 
   const promptEl = findEl(shell, 'store-prompt');
   const generateBtn = findEl(shell, 'store-generate');
+  const preview = findEl(shell, 'store-plan');
+  function previewPlan() {
+    const text = promptEl.value.trim();
+    preview.hidden = !text;
+    if (!text) return;
+    const plan = planApp(text);
+    const brief = {
+      layers: `1920 × 1080 poster · 4 layers. Start the subject at ${Math.round(plan.subjectOpacity * 100)}% opacity. Toggle the headline, adjust the grade or reorder layers.`,
+      timeline: '24 seconds · 30 fps. Trim the interview, move B-roll between tracks and scrub the playhead.',
+      flow: 'Start with an order webhook. Edit routing conditions, connect steps and run a sample order.',
+    };
+    preview.replaceChildren(make('strong', { text: `Plan · ${plan.title}` }),
+      make('div', { text: plan.fallback ? 'No matching template. Try photo, timeline or automation.' : brief[plan.archetype] }),
+      make('small', { text: plan.archetype === 'layers' ? 'Try adding “subject at 25%” to change the starting image.' : `Local template · ${ARCHETYPE_META[plan.archetype].label}` }));
+  }
+  promptEl.addEventListener('input', () => {
+    if (state.busy) return;
+    previewPlan();
+    state.progress = [];
+    renderProgress();
+    setStatus('');
+  });
   const progressEl = findEl(shell, 'store-progress');
   const statusEl = findEl(shell, 'store-status');
   const cardsEl = findEl(shell, 'store-cards');
@@ -284,6 +307,7 @@ export function mount(root, options = {}) {
       if (typeof promptEl.focus === 'function') promptEl.focus();
       return { ok: false, errors: [state.error] };
     }
+    previewPlan();
     state.busy = true;
     state.error = null;
     state.progress = [];

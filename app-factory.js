@@ -123,6 +123,7 @@ export function planApp(prompt, options = {}) {
   const label = words.length ? titleCase(words.slice(0, 2).join(' ')) : DEFAULT_WORDS[archetype];
   const title = new RegExp(SUFFIX[archetype].split(' ')[0], 'i').test(label) ? label : `${label} ${SUFFIX[archetype]}`;
   const research = [...RESEARCH[archetype]];
+  const threshold = Number(lower.match(/(?:above|over|greater than|>)\s*\$?(\d{1,8}(?:\.\d{1,2})?)\b/)?.[1] ?? 150);
   const subject = archetype === 'layers' && lower.match(/\bsubject(?: cutout)?(?: opacity)?(?: at| to| of|:)?\s+(100|\d{1,2})\s*%/);
   const subjectOpacity = subject ? Number(subject[1]) / 100 : 0.9;
   if (subject) research.push(`Start the subject cutout at ${subject[1]}% opacity.`);
@@ -138,6 +139,7 @@ export function planApp(prompt, options = {}) {
     id: `${archetype}-${base}`,
     accent: ACCENTS[archetype],
     ...(archetype === 'layers' ? { subjectOpacity } : {}),
+    ...(archetype === 'flow' ? { threshold } : {}),
     keywords: picked.hits,
     scores: Object.fromEntries(scores.map((s) => [s.archetype, s.hits.length])),
     fallback,
@@ -153,6 +155,7 @@ function initialState(plan) {
     template.layers.find(layer => layer.id === 'subject').opacity = plan.subjectOpacity;
     return { type: 'layers', width: 1920, height: 1080, layers: template.layers };
   }
+  template.nodes.find(n => n.id === 'check-amount').config.value = plan.threshold;
   return { type: 'flow', context: { amount: 240, vip: true, region: 'eu' }, nodes: template.nodes, edges: template.edges, runs: [] };
 }
 
@@ -174,6 +177,10 @@ export function createApp(input) {
     replay: template.replay,
     expect: template.expect,
   };
+  if (plan.archetype === 'flow') {
+    pkg.actions.find(a => a.id === 'wire-vip').when = { ...pkg.state.nodes[1].config };
+    pkg.expect['runs.0.path.2'] = pkg.state.context.amount > plan.threshold ? 'notify-vip' : 'archive';
+  }
   const result = validateApp(pkg);
   if (!result.ok) throw new Error(`Invalid app package: ${result.errors.join(' ')}`);
   return pkg;

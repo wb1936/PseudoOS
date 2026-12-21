@@ -182,7 +182,7 @@ export function mount(root, options = {}) {
     const brief = {
       layers: `1920 × 1080 poster · 4 layers. Start the subject at ${Math.round(plan.subjectOpacity * 100)}% opacity. Toggle the headline, adjust the grade or reorder layers.`,
       timeline: '24 seconds · 30 fps. Trim the interview, move B-roll between tracks and scrub the playhead.',
-      flow: 'Start with an order webhook. Edit routing conditions, connect steps and run a sample order.',
+      flow: `Route orders above $${plan.threshold} to the account manager. Archive smaller or equal orders. Try “n8n orders over $300”.`,
     };
     preview.replaceChildren(make('strong', { text: `Plan · ${plan.title}` }),
       make('div', { text: plan.fallback ? 'No matching template. Try photo, timeline or automation.' : brief[plan.archetype] }),
@@ -308,6 +308,11 @@ export function mount(root, options = {}) {
       return { ok: false, errors: [state.error] };
     }
     previewPlan();
+    if (planApp(text).fallback) {
+      state.error = 'No matching template. Choose a video editor, photo editor or automation.';
+      setStatus(state.error);
+      return { ok: false, errors: [state.error] };
+    }
     state.busy = true;
     state.error = null;
     state.progress = [];

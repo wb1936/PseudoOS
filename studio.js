@@ -2849,6 +2849,58 @@ function factoryApply(action, note) {
 function factoryActionButton(a) {
   return frEl('button', { type: 'button', text: a.label || a.id, onclick: () => factoryApply(a, 'Applied: ' + (a.label || a.id)) });
 }
+function orderCanvas(root, meta) {
+  const el = frEl;
+  const [trigger, rule, alert, archive] = factoryState.nodes;
+  const last = factoryState.runs.at(-1);
+  const field = (title, value) => el('input', {type:'number', min:0, step:'any', required:'', value, 'aria-label':title});
+  const amount = field('Order amount', factoryState.context.amount);
+  const threshold = field('Notify above', rule.config.value);
+  const result = el('div', {class:'oc-result', role:'status'});
+  const graph = el('div', {class:'oc-graph'});
+  const banner = el('strong');
+  const wires = el('div', {class:'oc-wires','aria-hidden':'true'});
+  wires.innerHTML = `<svg viewBox="0 0 1000 500" preserveAspectRatio="none" width="100%" height="100%" fill="none" stroke="currentColor" stroke-width="3"><path d="M250 250H365"/><path d="M595 250C670 250 620 115 735 115"/><path d="M595 250C670 250 620 385 735 385"/></svg>`;
+  graph.append(wires);
+  const cards = factoryState.nodes.map((node,i) => {
+    const card = el('div',{class:'oc-card'},el('span',{text:['⚡  WEBHOOK','⑂  CONDITION','↗  NOTIFICATION','▦  SPREADSHEET'][i]}),el('b',{text:node.label}),el('code'));
+    graph.append(card);
+    return card;
+  });
+  graph.append(el('span',{class:'oc-yes',text:'YES'}),el('span',{class:'oc-no',text:'NO'}));
+  function draw(run) {
+    const values = [`POST ${trigger.config.path}  ·  $${amount.value}`, `amount > $${threshold.value}`, alert.config.channel, archive.config.sheet];
+    cards.forEach((card,i) => {
+      card.lastChild.textContent = values[i];
+      card.classList.toggle('visited', !!run?.path.includes(factoryState.nodes[i].id));
+    });
+    [...wires.querySelectorAll('path')].forEach((path,i) => path.classList.toggle('visited', !!run?.edges.includes(['e1','e2','e3'][i])));
+    banner.textContent = run ? `Run ${factoryState.runs.length} · ${run.ok ? 'Completed' : 'Stopped'}` : 'Ready to test';
+    result.replaceChildren(...(run ? run.path.map((id,i) => el('div',{},el('strong',{text:`0${i+1}  ${factoryState.nodes.find(n=>n.id===id).label}`}),el('code',{text:values[factoryState.nodes.findIndex(n=>n.id===id)]}))) : [el('div',{text:'Run a sample order to see which branch executes. Change either value to try the other route.'})]));
+  }
+  const form = el('form',{class:'oc-controls',onsubmit:e=>{
+    e.preventDefault();
+    const condition = {field:'amount',op:'>',value:threshold.valueAsNumber};
+    let next = applyAppAction(factoryState,{type:'setNodeConfig',nodeId:rule.id,config:condition});
+    next.context.amount = amount.valueAsNumber;
+    for (const id of ['wire-vip','wire-archive']) {
+      const action = factoryPkg.actions.find(a=>a.id===id);
+      if (!next.edges.some(edge=>edge.id===action.edgeId)) next = applyAppAction(next,action);
+    }
+    next = applyAppAction(next,{type:'setEdgeWhen',edgeId:'e2',when:condition});
+    factoryState = applyAppAction(next,{type:'runFlow'});
+    draw(factoryState.runs.at(-1));
+  }},el('label',{},'Order amount ($)',amount),el('label',{},'Notify above ($)',threshold),el('button',{type:'submit',text:'▶  Test run flow'}),el('button',{type:'button',text:'Reset',onclick:()=>{factoryState=structuredClone(factoryPkg.state);renderFactoryRuntime();}}));
+  form.addEventListener('input',()=>draw(null));
+  root.append(el('style',{text:`
+    #fr-body:has(.oc-graph){flex:1;display:flex;flex-direction:column;padding:0;gap:0;background:#151923;font-size:14px;overflow:auto}
+    .oc-bar,.oc-controls,.oc-result{display:flex;gap:16px;align-items:center;flex-wrap:wrap}.oc-bar{padding:18px 24px;justify-content:space-between;background:#1d2230;border-bottom:1px solid #343b4e}.oc-bar b{font-size:19px}.oc-bar small,.oc-controls label{display:block;color:#b2bdd2;font-size:12px}.oc-controls input{display:block;width:116px;padding:7px;background:#111622;color:white;border:1px solid #47526a;border-radius:6px;font-size:15px}.oc-controls button{width:auto;padding:10px 16px;margin-top:15px;background:#353f56;color:white}.oc-controls button[type=submit]{background:#fb8067;color:#251514}
+    .oc-graph{position:relative;flex:1;min-height:370px;min-width:710px;background:radial-gradient(#384057 1px,transparent 1px) center/20px 20px;color:#77849e}.oc-wires{position:absolute;inset:0}.oc-wires .visited{stroke:#5de7ac;stroke-dasharray:10 4;animation:oc-route 1s linear infinite}@keyframes oc-route{to{stroke-dashoffset:-28}}
+    .oc-card{position:absolute;transform:translate(-50%,-50%);width:23%;left:13.5%;top:50%;display:grid;gap:10px;box-sizing:border-box;padding:clamp(10px,1.2vw,24px);border:2px solid #46516a;background:#22293a;color:#fff;border-radius:14px;box-shadow:0 8px 22px #0004;font-size:clamp(13px,1vw,21px)}.oc-card span,.oc-yes,.oc-no{font:700 11px system-ui;letter-spacing:1px;color:#ffab88}.oc-card:nth-child(3){left:48%}.oc-card:nth-child(3) span{color:#c8a6ff}.oc-card:nth-child(4),.oc-card:nth-child(5){left:85%;top:23%}.oc-card:nth-child(5){top:77%}.oc-card:nth-child(4) span{color:#9ccfff}.oc-card:nth-child(5) span{color:#84e5be}.oc-card.visited{border-color:#5de7ac;background:#173537}.oc-card.visited span:before{content:'✓ ';color:#5de7ac}.oc-yes,.oc-no{position:absolute;left:64%;top:19%;color:#98edc1}.oc-no{top:79%;color:#bbc6df}.oc-card code,.oc-result code{display:block;color:#bccbe0;font-size:clamp(11px,.8vw,16px);overflow-wrap:anywhere}
+    .oc-output{padding:18px 24px;background:#1d2230;border-top:1px solid #343b4e}.oc-output>strong{color:#79e8bb}.oc-result{margin-top:10px}.oc-result>div{flex:1;padding:12px;background:#141925;border-radius:7px}.oc-result code{margin-top:6px}`}),
+    el('div',{class:'oc-bar'},el('div',{},el('b',{text:'Order routing'}),el('small',{text:'Local simulation · no messages sent or rows written'})),form),graph,el('div',{class:'oc-output'},banner,result),meta);
+  draw(last);
+}
 function renderFactoryRuntime() {
   const root = document.getElementById('fr-body');
   if (!root || !factoryPkg || !factoryState) return;
@@ -2860,6 +2912,7 @@ function renderFactoryRuntime() {
     frEl('div', { class: 'fr-row' }, frEl('b', { text: 'Capabilities' }), ...(factoryPkg.plan?.capabilities || []).map((c) => frEl('span', { class: 'fr-edge', text: c }))),
     frEl('div', { class: 'fr-edge', text: (factoryPkg.plan?.research || []).join(' ') })
   );
+  if (factoryState.type === 'flow' && factoryState.nodes.map(n=>n.id).join() === 'trigger-order,check-amount,notify-vip,archive') return orderCanvas(root, meta);
   root.append(meta);
   const stage = frEl('div', { class: 'fr-panel' });
   if (factoryState.type === 'timeline') {

@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PseudoOS Studio</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--ink:#173236;--muted:#6c8386;--line:#dce8e4;--paper:#f5f8f6;--teal:#176b60;--teal2:#0d4d45;--lime:#d8f3dc;--dark:#10272a}
+*{box-sizing:border-box}html,body{margin:0;height:100%;font:14px/1.45 system-ui,Segoe UI,sans-serif;color:var(--ink);background:var(--paper)}
+body{display:grid;grid-template-columns:380px minmax(0,1fr);height:100vh;overflow:hidden}
+[hidden]{display:none!important}
+aside{background:var(--dark);color:#e9f4ef;padding:18px 14px;display:flex;flex-direction:column;gap:10px;height:100vh;overflow:auto}
+.brand{font-size:20px;font-weight:800;letter-spacing:-.04em;padding:0 6px}.brand small{display:block;font-size:10px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:#8dc7b7;margin-top:3px}
+.demo-btn{margin:2px 0 4px;background:#d8f3dc;color:#123c35;border-color:#d8f3dc;font-weight:800;padding:9px 10px}.demo-btn:hover{background:#c4ebc9}
+.group{font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:#7fb3a4;padding:8px 7px 3px;font-weight:800}
+nav{display:grid;gap:3px}nav button{text-align:left;border:0;background:transparent;color:#d6e7e0;padding:8px 9px;border-radius:8px;cursor:pointer;font:inherit;display:flex;gap:8px;align-items:flex-start}
+nav button:hover{background:#1b3b3d}nav button.on{background:#e8f4e9;color:#123c35;font-weight:700}nav .ico{width:18px;text-align:center;font-size:13px;margin-top:1px}
+nav button b{display:block;font-size:13px}nav button small{display:block;font-size:10px;font-weight:500;color:#9fc0b5;margin-top:1px;line-height:1.3}nav button.on small{color:#35635c}
+.panel{display:none;background:#17383a;border:1px solid #2a5553;border-radius:11px;padding:12px;font-size:13px}.panel.on{display:block}.panel h2{font-size:14px;margin:0 0 2px;color:#f0faf5}.panel h2:focus{outline:0}.panel p{margin:5px 0;color:#b8d4ca;font-size:12px}.panel label{display:grid;gap:3px;margin:7px 0;font-size:11px;font-weight:700;color:#9fc6ba}
+select,input,textarea,button{font:inherit;padding:7px 8px;border-radius:7px;border:1px solid #5a8b80;background:#0d2b2d;color:#edf8f3;width:100%}textarea{resize:vertical;min-height:66px}button{cursor:pointer;background:var(--teal);border-color:var(--teal);font-weight:650}button:hover{background:var(--teal2)}button.secondary{background:#234b4b;border-color:#3b6b65}button.secondary:hover{background:#2b5957}
+.row{display:flex;gap:6px;align-items:center}.row>*{flex:1;min-width:0}.row.wrap{flex-wrap:wrap}.row.wrap>*{flex:1 1 120px}
+a{color:#c9eedf}.small{font-size:11px;color:#9fc0b5}.sub{color:#9fc0b5!important;margin-bottom:8px!important}
+.panel-head{display:flex;align-items:center;gap:8px;margin-bottom:9px}.panel-head .back{width:30px;flex:0 0 30px;padding:4px 0;background:#234b4b;border-color:#3b6b65;font-size:16px}.panel-head b{font-size:13px;color:#f0faf5;flex:1;min-width:0}.sim{font-size:9px;letter-spacing:.08em;text-transform:uppercase;background:#264f4c;color:#b9e6d6;border:1px solid #3d7169;border-radius:999px;padding:2px 6px;white-space:nowrap}.undo{flex:0 0 auto;width:auto;white-space:nowrap;padding:3px 6px;font-size:10px;background:#234b4b;border-color:#3b6b65}.undo:disabled{opacity:.45;cursor:not-allowed}
+.card,.found,.wf,.diff-row{border:1px solid #2f625c;border-radius:9px;padding:9px;margin:7px 0;background:#0f3032}.found b,.card b{display:block;color:#f1fbf6;font-size:13px}.found span{display:block;color:#9fc0b5;font-size:11px;margin:2px 0}.found p{font-size:11px;margin:4px 0 0}
+.wf small{display:block;color:#9fc6ba;font-size:10px;text-transform:uppercase;letter-spacing:.04em}.wf b{display:block;font-size:12px;margin:2px 0;color:#f1fbf6}.wf p{font-size:11px;margin:3px 0 7px;color:#b8d4ca}.wf .row button{padding:5px 6px;font-size:11px}
+.examples{color:#d7eee4!important;opacity:1;font-size:11px;line-height:1.5;margin:2px 0 8px!important}#clone-prompt::placeholder{color:#a9cdc1;opacity:1}.clone-results{display:grid;gap:7px;margin-top:9px}.clone-results button{text-align:left;padding:10px 11px;font-size:12px;line-height:1.35}.clone-results button span{display:block;font-weight:750}.clone-results button small{display:block;font-size:10px;font-weight:500;color:#bfe4d7;margin-top:3px}.clone-world{border:1px solid #2f625c;border-radius:9px;padding:9px;background:#0f3032}.clone-world b{display:block;color:#f1fbf6;font-size:13px}.clone-world span{display:block;font-size:11px;color:#c7ded4;margin:3px 0}.clone-world small{display:block;font-size:10px;color:#9fc6ba}.clone-results button:disabled{opacity:.5}
+.steps{margin:7px 0;padding-left:19px;color:#c7ded4;font-size:11px}.steps li{margin:3px 0}.check-row{font-size:11px;padding:4px 6px;border-radius:6px;margin:3px 0;background:#123638;color:#b8d4ca}.check-row.ok{color:#b7efc8}.check-row.bad{color:#ffb4a5}.check-row.pending{color:#ffd98a}.check-row.agg{background:#0d2b2d;color:#e7f2ec}
+.clone-provenance{border-top:1px solid #2f625c;margin-top:8px;padding-top:7px}.clone-provenance ul{margin:4px 0 7px;padding-left:17px;font-size:12px;overflow-wrap:anywhere}.clone-provenance strong{color:#e6f7ed}.clone-world .clone-research-error{color:#ffe1a2}.clone-case{border:1px solid #2f625c;border-radius:9px;padding:8px;background:#0f3032}.clone-case .clone-brief{color:#ebfaf2}.clone-case .clone-decision{color:#f5fff6;background:#16483d;border-left:3px solid #9ce2b5;padding:7px 9px;margin-top:7px}.clone-decision strong{display:block}.clone-case #clone-next{margin-top:6px}
+#onboard-actions{margin:7px 0}#onboard-checks{margin:8px 0}#onboard-checks small{display:block;font-size:10px;color:#b8d4ca}#panel-onboard .onboard-cue{outline:2px solid #ffdb91;outline-offset:2px}#panel-onboard button:disabled{opacity:.5;cursor:not-allowed}
+.support-meta{display:grid;grid-template-columns:1fr 1fr;gap:2px 8px;font-size:11px;color:#b8d4ca;margin:5px 0}.support-meta b{display:block;color:#9fc6ba;font-size:9px;text-transform:uppercase;letter-spacing:.04em}.support-history{list-style:none;margin:5px 0 0;padding:0;font-size:10px;color:#9fc6ba;max-height:74px;overflow:auto}.support-history li{margin:2px 0}.support-history span{color:#7fb3a4}.support-steps{list-style:none;margin:4px 0 0;padding:0;font-size:11px;color:#b8d4ca}.support-steps li{margin:2px 0}.support-steps li.ok{color:#b7efc8}.support-artifact p{margin:3px 0;font-size:11px}.support-closed p{margin:3px 0;font-size:11px}.support-closed .small{font-size:10px;color:#9fc6ba}
+.diff-row{display:grid;grid-template-columns:1.05fr 1fr 1fr;gap:6px;font-size:11px}.diff-row b{color:#9fc6ba;font-size:10px;text-transform:uppercase;letter-spacing:.04em}.diff-row span{color:#e4f5ee}.scene{display:grid;grid-template-columns:24px 1fr 96px;gap:6px;align-items:start;margin:6px 0}.scene span{font-size:10px;color:#9fc6ba;padding-top:7px}.scene input,.scene select{font-size:11px}
+.rec-dot{color:#ff9b8c;font-weight:800;font-size:11px;letter-spacing:.04em}.step-remove{width:auto;padding:0 5px;margin-left:6px;background:#3a2b2b;border-color:#6b4a45;font-size:11px;line-height:1.4}.panel label.check-line,.check-line{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:600;color:#9fc6ba}.panel label.check-line input{margin:0}.check-line input{width:auto}
+.rail-toggle{flex:0 0 auto;width:auto;padding:3px 6px;font-size:11px;background:#234b4b;border-color:#3b6b65}
+body.rail{grid-template-columns:52px minmax(0,1fr)}body.rail aside{padding:10px 4px;align-items:center}body.rail .brand,body.rail .topbar,body.rail .demo-btn,body.rail .group,body.rail .note,body.rail #panel-view{display:none!important}body.rail nav button{justify-content:center;padding:8px 0}body.rail nav button>span:not(.ico){display:none}body.rail nav .ico{width:auto;font-size:16px}
+.note{margin-top:auto;font-size:11px;color:#9fc0b5;padding:0 6px}.note a{color:#d8f3dc}
+.topbar{display:flex;align-items:center;gap:6px;padding:0 4px}.topbar b{font-size:11px;color:#d8f3dc;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.topbar select{width:auto;max-width:120px;padding:4px 6px;font-size:11px}.topbar .sim{flex:0 0 auto}.shot-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:6px 0}.shot-grid figure{margin:0;background:#0d2b2d;border:1px solid #2f625c;border-radius:6px;padding:4px;font-size:10px;color:#9fc0b5}.shot-grid img{width:100%;height:52px;object-fit:cover;border-radius:4px;display:block}.app-card{border:1px solid #2f625c;border-radius:8px;padding:7px;margin:6px 0;background:#0f3032}.app-card button{padding:4px 6px;font-size:11px;margin:2px 0}.app-rec{display:flex;gap:5px;align-items:center;margin:3px 0}.app-rec button{flex:1;text-align:left}.app-rec span{font-size:10px;color:#9fc6ba}.app-card.bad{border-color:#8a4a3f;background:#2a1a18}.app-card.bad b{color:#ffb4a5}.app-report,.app-errors{margin:5px 0;padding-left:16px;font-size:11px;color:#c7ded4;line-height:1.45}.preview-frame{border:1px solid #2f625c;border-radius:8px;padding:7px;background:#0d2b2d}.preview-frame img{width:100%;border-radius:5px;display:block;margin:4px 0}.evidence{font-size:11px;color:#b8d4ca;margin:4px 0}.evidence b{color:#f1fbf6}
+main{height:100vh;min-width:0;background:#14181e;position:relative}iframe#main-frame{width:100%;height:100%;border:0;display:block;background:#14181e}
+main:has(#flagship-guide:not([hidden])){display:flex;flex-direction:column}main:has(#flagship-guide:not([hidden])) iframe#main-frame{flex:1;min-height:0;height:auto}#flagship-guide{display:flex;align-items:center;flex-wrap:wrap;gap:5px 14px;padding:7px 12px;background:#0f3032;color:#eefbf3;border-bottom:1px solid #3b6b65;font-size:12px}#flagship-guide p{flex:1 1 280px;margin:0}#flagship-guide button{width:auto;padding:4px 10px;white-space:nowrap}
+main.launch-portrait iframe#main-frame{width:min(100%,56.25vh);height:100%;margin:0 auto;box-shadow:0 0 0 2px #d8f3dc}
+main.launch-landscape iframe#main-frame{width:100%;height:min(100%,56.25vw);margin:auto;box-shadow:0 0 0 2px #d8f3dc}
+#app-launch{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;background:radial-gradient(circle at 28% 18%,#1f4a4c,#0d2024 72%);color:#eaf5f0;font:14px/1.45 system-ui,Segoe UI,sans-serif}#app-launch .os-area{flex:1;min-height:0;overflow:auto;padding:22px 22px 12px}#app-launch .os-window{max-width:940px;margin:0 auto;background:#f5f8f6;color:#173236;border:1px solid #0a1c1f;border-radius:10px;box-shadow:0 18px 50px #0007;overflow:hidden}#app-launch .os-window.mobile{max-width:420px}#app-launch .os-titlebar{display:flex;align-items:center;gap:8px;padding:8px 10px;background:linear-gradient(#1b3b3d,#143034);color:#eaf5f0;border-bottom:1px solid #0a1c1f}#app-launch .os-titlebar b{font-size:14px;flex:0 1 auto;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#app-launch .os-icon{width:20px;height:20px;display:grid;place-items:center;border-radius:5px;background:#176b60;color:#fff;font-size:11px}#app-launch .os-sim{font-size:9px;letter-spacing:.08em;text-transform:uppercase;background:#264f4c;color:#b9e6d6;border:1px solid #3d7169;border-radius:999px;padding:2px 6px;white-space:nowrap}#app-launch .os-titlebar select{width:auto;margin-left:auto;padding:4px 6px;font-size:11px;background:#0d2b2d;color:#edf8f3;border:1px solid #3b6b65;border-radius:6px}#app-launch .os-btn{width:auto;padding:6px 10px;background:#176b60;color:#fff;border:1px solid #176b60;border-radius:7px;cursor:pointer;font:inherit;font-size:12px;font-weight:650}#app-launch .os-btn.secondary{background:#e8f4e9;color:#123c35;border-color:#b8d4ca}#app-launch .os-body{padding:16px 18px;display:block}#app-launch .os-body h3{margin:0 0 4px;font-size:18px}#app-launch .os-hint{margin:2px 0 12px;font-size:12px;color:#4c6a6d}#app-launch .os-list{display:grid;gap:7px}#app-launch .os-row{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:9px 11px;background:#f5f8f6;color:#173236;border:1px solid #dce8e4;border-radius:8px;font:inherit;cursor:pointer}#app-launch .os-row.on{border-color:#176b60;background:#e8f4e9}#app-launch .os-row-id{font-weight:800;font-size:12px;color:#176b60}#app-launch .os-row-title{flex:1;min-width:0}#app-launch .os-row-status{font-size:11px;color:#456;white-space:nowrap}#app-launch .os-detail-top{display:flex;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap}#app-launch .os-detail-top h3{margin:0}#app-launch .os-body label{display:block;font-size:12px;font-weight:700;margin:10px 0;color:#456}#app-launch .os-body input,#app-launch .os-body select,#app-launch .os-body textarea{display:block;width:100%;margin-top:4px;padding:7px;border:1px solid #b8d4ca;border-radius:7px;font:inherit;color:#173236;background:#fff}#app-launch .os-actions{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0 4px}#app-launch .os-activity{margin-top:14px;border-top:1px solid #dce8e4;padding-top:10px;font-size:12px}#app-launch .os-activity b{display:block;margin-bottom:4px;color:#234}#app-launch .os-activity ul{margin:0;padding-left:18px;color:#31565a}#app-launch .os-activity li{margin:2px 0}#app-launch .os-errors{margin:8px 0;padding-left:20px;color:#8a2c1f;font-size:13px}#app-launch .os-statusbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:#e8f4e9;border-top:1px solid #cfe2d8;font-size:11px;color:#234}#app-launch .os-report{flex:1 1 320px;min-width:0}#app-launch .os-warn{color:#8a2c1f;font-weight:700}#app-launch .os-status-actions{display:flex;gap:6px;flex-wrap:wrap}#app-launch .os-taskbar{flex:0 0 42px;display:flex;align-items:center;gap:10px;padding:0 14px;background:#0b1c1fcc;border-top:1px solid #2a5553;font-size:12px;color:#cfe8df}#app-launch .os-brand{font-weight:700}#app-launch .os-task-btn{width:auto;padding:4px 10px;background:#1b3b3d;color:#eaf5f0;border:1px solid #3b6b65;border-radius:6px;cursor:pointer;font:inherit;font-size:12px}#app-launch .os-clock{margin-left:auto;font-variant-numeric:tabular-nums}
+#launch-stage{position:absolute;inset:0;z-index:4;display:grid;place-items:center;background:#090f15;container-type:size}
+#launch-cut{position:relative;container-type:inline-size;width:min(95cqw,95cqh * 16 / 9);aspect-ratio:16/9;background:radial-gradient(ellipse at top,#214b4a,#101b26 76%);outline:1px solid #b7efdc;overflow:hidden;color:#f2faf7}
+#launch-cut[data-format=portrait]{width:min(95cqw,95cqh * 9 / 16);aspect-ratio:9/16}
+#launch-safe{position:absolute;inset:5%;border:1px dashed #9fc6ba88;padding:1.4cqw;display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;gap:1.2cqw}
+#launch-slate{display:flex;justify-content:space-between;gap:.5em;color:#c1e4d9;font-size:clamp(9px,1.8cqw,15px);letter-spacing:.045em}
+#launch-picture{position:relative;overflow:hidden}
+#launch-picture iframe{position:absolute;top:50%;left:50%;border:0;transform:translate(-50%,-50%) scale(var(--launch-scale,0));background:#14181e;pointer-events:none}
+#launch-focus,#launch-on-frame{margin:0;overflow-wrap:anywhere;text-align:center}
+#launch-focus{color:#c8f2e5;font-size:clamp(10px,2cqw,17px)}
+#launch-on-frame{background:#080f17;padding:.5em .75em;border-radius:.4em;font-weight:750;font-size:clamp(11px,2.55cqw,23px);line-height:1.2}
+#launch-cut[data-format=portrait] #launch-focus{font-size:clamp(10px,3.5cqw,17px)}
+#launch-cut[data-format=portrait] #launch-on-frame{font-size:clamp(11px,4.5cqw,23px)}
+#launch-cut[data-format=portrait][data-camera=desktop] #launch-safe{grid-template-rows:auto 1fr auto auto auto 1fr}
+#launch-cut[data-format=portrait][data-camera=desktop] #launch-picture{grid-row:3;aspect-ratio:1360/540}
+#launch-cut[data-format=portrait][data-camera=desktop] #launch-focus{grid-row:4}
+#launch-cut[data-format=portrait][data-camera=desktop] #launch-on-frame{grid-row:5}
+#panel-launch button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:820px){body{grid-template-columns:300px minmax(0,1fr)}aside{padding:12px 9px}.brand{font-size:18px}}
+body.focus{grid-template-columns:minmax(0,1fr)}body.focus aside{display:none!important}body.focus #focus-exit{display:block}
+#focus-exit{display:none;position:fixed;top:50%;left:0;transform:translateY(-50%);z-index:30;width:auto;padding:7px 4px;font-size:10px;writing-mode:vertical-rl;background:#0f3032;color:#e8f4ef;border:1px solid #3b6b65;border-radius:0 6px 6px 0;opacity:.72}
+#panel-parallel button:disabled{opacity:.5;cursor:not-allowed}
+#panel-parallel button[aria-pressed="true"]{background:#d8f3dc;color:#123c35;border-color:#d8f3dc}
+#par-step{display:block;color:#e4f5ee;font-weight:700;margin:8px 0 4px}
+#par-diff .diff-row{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 8px}
+#par-diff .diff-row b{grid-column:1/-1}
+#par-diff .diff-row span{min-width:0;overflow-wrap:anywhere;white-space:pre-wrap}
+#par-diff .par-head{background:#234b4b;font-weight:750}
+#par-diff .par-changed{border-color:#9bb88a}
+#par-diff .par-changed b::after{content:' · differs';color:#d8f3dc}
+#par-diff .par-draft span{font-size:12px;line-height:1.45}
+#timeline-toggle{background:#234b4b;color:#e8f4ef;border-color:#3b6b65;margin:4px 0 0}#timeline-toggle[aria-pressed="true"]{background:#d8f3dc;color:#123c35}
+#timeline-panel{position:fixed;right:0;top:0;bottom:0;width:min(360px,92vw);z-index:40;overflow:auto;background:#0f3032;border-left:1px solid #3b6b65;padding:12px;color:#e8f4ef;box-shadow:-12px 0 30px #0008;font-size:12px;display:grid;gap:7px;align-content:start}#timeline-panel[hidden]{display:none}#timeline-panel label{display:grid;gap:3px;font-size:11px;color:#9fc6ba}#timeline-panel input[type=range]{width:100%}#timeline-panel .row>*{flex:1}#timeline-summary{font-size:11px;line-height:1.45;white-space:pre-wrap}
+#factory-runtime{position:absolute;inset:24px 24px auto 24px;max-height:calc(100% - 48px);z-index:25;background:#14181e;color:#e8f4ef;border:1px solid #4b7a73;border-radius:10px;box-shadow:0 18px 50px #000a;display:flex;flex-direction:column;overflow:hidden;font:13px/1.45 system-ui,sans-serif}#factory-runtime[hidden]{display:none}.fr-title{display:flex;gap:8px;align-items:center;padding:9px 12px;background:#1d3436;border-bottom:1px solid #3b6b65}.fr-title .sim{margin-left:auto}#fr-close{width:auto;padding:3px 9px;font-size:11px}#fr-body{padding:12px;overflow:auto;display:grid;gap:10px}.fr-panel{background:#1b242b;border:1px solid #32434c;border-radius:8px;padding:10px;display:grid;gap:7px}.fr-row{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.fr-row>*{flex:0 1 auto}.fr-tracks{display:grid;gap:5px}.fr-track{position:relative;height:42px;background:#0e151b;border:1px solid #2a3a44;border-radius:5px}.fr-clip{position:absolute;top:16px;height:22px;border-radius:4px;background:#3b82f6;color:#fff;font-size:10px;padding:2px 5px;overflow:hidden;white-space:nowrap}.fr-playhead{position:absolute;top:0;bottom:0;width:2px;background:#ffd166}.fr-layers{display:grid;gap:4px}.fr-layer{display:flex;gap:6px;align-items:center;background:#0e151b;border:1px solid #2a3a44;border-radius:5px;padding:5px 7px}.fr-layer button{width:auto;padding:2px 7px;font-size:11px}.fr-layer input[type=range]{flex:1;min-width:60px}.fr-node{display:inline-block;border:1px solid #4b7a73;border-radius:6px;padding:4px 8px;margin:2px;background:#12313a}.fr-edge{font-size:11px;color:#b8d4ca}.fr-log{font-size:11px;color:#b8d4ca;white-space:pre-wrap}.fr-actions{display:flex;gap:6px;flex-wrap:wrap}.fr-actions button{width:auto;padding:5px 9px;font-size:11px}#legacy-app-tools{margin-top:10px;font-size:11px}#legacy-app-tools summary{cursor:pointer;color:#9fc6ba}
+#launch-player{position:absolute;inset:14px;z-index:28;background:#080d12;color:#e8f4ef;border:1px solid #3b6b65;border-radius:10px;box-shadow:0 18px 50px #000c;display:flex;flex-direction:column;overflow:hidden;font:12px/1.4 system-ui,sans-serif}#launch-player[hidden]{display:none}.lp-bar{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#0f2026;border-bottom:1px solid #2a464d}.lp-bar .sim{margin-left:auto}#lp-close{width:auto;padding:3px 9px;font-size:11px}.lp-viewport{flex:1;min-height:0;display:grid;place-items:center;padding:10px;background:#05080b}#lp-stage{position:relative;width:min(100%,1100px);aspect-ratio:16/9;max-height:100%;border-radius:8px;overflow:hidden;background:#111;container-type:inline-size}#lp-desktop{position:absolute;inset:0;background:linear-gradient(135deg,#1c3f56,#101a2b 55%,#241b3c);display:grid;place-items:center}#lp-stage[data-os=mac] #lp-desktop{background:linear-gradient(160deg,#5d4b8a,#27324e 55%,#18202f)}#lp-stage[data-os=winxp] #lp-desktop{background:linear-gradient(180deg,#5aa5ea,#3a7fce 40%,#2a5b95)}#lp-stage[data-os=win7] #lp-desktop{background:linear-gradient(135deg,#20618d,#12324f)}#lp-stage[data-os=android] #lp-desktop,#lp-stage[data-os=ios] #lp-desktop{background:linear-gradient(160deg,#243b55,#111927)}#lp-world{transform-origin:center;width:100%;height:100%;display:grid;place-items:center}#lp-window{width:78%;height:74%;background:#f4f6f8;color:#17222b;border-radius:8px;box-shadow:0 24px 70px #000a;overflow:hidden;display:flex;flex-direction:column;flex-direction:column;border:1px solid #ffffff55}#lp-wintitle{padding:6px 10px;background:#dfe6ec;font-weight:700;font-size:clamp(9px,1.5cqw,13px);border-bottom:1px solid #b8c4ce;display:flex;justify-content:space-between}#lp-screen{flex:1;min-height:0;padding:clamp(8px,2cqw,18px);overflow:hidden;background:#f7f9fb;font-size:clamp(8px,1.35cqw,13px)}#lp-caption{position:absolute;left:6%;right:6%;bottom:7%;background:#050b12e8;color:#f4fbf8;padding:.7em 1em;border-radius:6px;font-weight:750;font-size:clamp(11px,2.1cqw,22px);text-align:center;box-shadow:0 4px 24px #000a;border:1px solid #ffffff22}#lp-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden}#lp-fx .fx-glow{position:absolute;inset:-20%;background:radial-gradient(circle at 70% 30%,#8ef7d633,transparent 55%);animation:lpGlow 2.4s ease-in-out infinite alternate}#lp-fx .fx-spotlight{position:absolute;inset:0;background:radial-gradient(circle at 50% 45%,transparent 25%,#000a 78%)}#lp-fx .fx-pulse{position:absolute;inset:0;box-shadow:inset 0 0 0 4px #ffd16688;animation:lpPulse .9s ease-in-out infinite alternate}#lp-fx .fx-blur-in{position:absolute;inset:0;backdrop-filter:blur(6px);animation:lpBlur 1.2s ease-out forwards}#lp-transition{position:absolute;inset:0;background:#05080b;opacity:0;pointer-events:none}#lp-osmark{position:absolute;top:4%;right:4%;font-size:clamp(8px,1.3cqw,12px);color:#ffffffaa;letter-spacing:.12em;text-transform:uppercase}@keyframes lpGlow{to{transform:translate(-8%,6%) scale(1.1)}}@keyframes lpPulse{to{box-shadow:inset 0 0 0 9px #ffd16622}}@keyframes lpBlur{to{backdrop-filter:blur(0)}}.lp-controls{display:flex;gap:8px;align-items:center;padding:8px 12px;background:#0f2026;border-top:1px solid #2a464d}.lp-controls button{width:auto;padding:5px 10px;font-size:11px}.lp-controls input[type=range]{flex:1}.lp-controls .small{white-space:nowrap}#lp-scenes{padding:6px 12px 8px;background:#0c181d;color:#9fc6ba;display:flex;gap:8px;overflow-x:auto;border-top:1px solid #21363c}#lp-scenes span{white-space:nowrap;padding:2px 6px;border-radius:4px;border:1px solid #2f5158}#lp-scenes span.on{background:#d8f3dc;color:#123c35}.lp-state-tracks{display:grid;gap:4px}.lp-state-track{position:relative;height:22px;background:#e4ebf0;border-radius:3px}.lp-state-clip{position:absolute;top:2px;height:18px;border-radius:3px;background:#3b82f6;color:#fff;font-size:9px;padding:1px 4px;overflow:hidden;white-space:nowrap}.lp-state-layer{display:flex;gap:8px;align-items:center;padding:5px 8px;border-bottom:1px solid #dde5eb;background:#fff}.lp-state-layer b{min-width:110px}.lp-state-node{display:inline-block;padding:5px 9px;border:1px solid #8aa2b5;border-radius:5px;margin:3px;background:#eef4f9}.lp-state-run{margin-top:6px;padding:5px 7px;background:#e8f5ec;border-radius:4px;font-family:ui-monospace,monospace;font-size:10px}.lp-kicker{font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:#5b7083;margin-bottom:6px}
+#onboarding-app{position:absolute;inset:14px;z-index:27;background:#f7f7f5;color:#1d2428;border:1px solid #9bb0a8;border-radius:10px;box-shadow:0 18px 50px #000a;display:flex;flex-direction:column;overflow:hidden;font:13px/1.45 system-ui,sans-serif}#onboarding-app[hidden]{display:none}#onboarding-app .lp-bar{background:#1f4b45;color:#f0f7f4;border-bottom:1px solid #3b6b65}#onboarding-app .sim{background:#d8f3dc;color:#123c35;padding:1px 7px;border-radius:9px}#onboarding-app .lp-bar button{width:auto;padding:4px 9px;font-size:11px;background:#d8f3dc;color:#123c35;border:1px solid #a9d6b1;border-radius:5px}#onboarding-app #oa-body{padding:14px;overflow:auto;flex:1}#onboarding-app.no-hints [data-onboarding-highlight]{outline:none!important}#onboarding-app h2{margin:0 0 4px;font-size:18px}#onboarding-app a{color:#0b6e63}#onboarding-app table{border-collapse:collapse;width:100%;margin:8px 0;background:#fff;font-size:12px}#onboarding-app th,#onboarding-app td{border:1px solid #c9d4d0;padding:5px 7px;text-align:left}#onboarding-app thead th{background:#e7efec}#onboarding-app form{display:inline-flex;gap:5px;align-items:center;flex-wrap:wrap;margin:3px 4px 3px 0}#onboarding-app button{width:auto;padding:5px 9px;font-size:12px;border-radius:5px;border:1px solid #1f4b45;background:#1f4b45;color:#fff;cursor:pointer}#onboarding-app button[type=submit]{font-weight:650}#onboarding-app input,#onboarding-app select{padding:4px 6px;border:1px solid #a9b8b2;border-radius:4px;font:inherit}#onboarding-app fieldset{border:1px solid #c9d4d0;border-radius:6px;padding:7px;margin:7px 0;background:#fff}#onboarding-app ol{display:flex;gap:6px;flex-wrap:wrap;padding:0;margin:6px 0;list-style:none}#onboarding-app ol li{font-size:11px;border:1px solid #c9d4d0;border-radius:10px;padding:2px 7px;background:#fff}#onboarding-app ol li[aria-current]{background:#d8f3dc;border-color:#7db889}#onboarding-root .ob-step{font-size:11px;color:#b8d4ca;margin:2px 0}#onboarding-root .ob-actions{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+#panel-app #store-root .store-shell p,#panel-app #store-root .store-shell small{color:#333!important}#panel-app #store-root .store-shell .store-card small{color:#666!important}#panel-app #store-root .store-shell .store-card-status{color:#555!important}#panel-app #store-root .store-shell .store-empty{color:#666!important}
+#script-box{margin:6px 0 2px;border:1px solid #2a5553;border-radius:9px;padding:8px;background:#0f3032}#script-box summary{cursor:pointer;font-weight:750;font-size:12px;color:#d8f3dc}#script-box textarea{font:11px/1.4 ui-monospace,monospace;min-height:110px;margin:5px 0}#script-box code{font-size:10px;color:#bfe4d7}#onboarding-app #oa-body{background:#eef1ee}#onboarding-app #oa-body fieldset{float:left;width:220px;margin:8px 12px 8px 0;background:#e3e9e5;border:1px solid #a9b8b2;border-radius:5px;padding:8px}#onboarding-app #oa-body table{background:#fff;border:1px solid #8fa39b}#onboarding-app #oa-body tbody{counter-reset:row}#onboarding-app #oa-body tbody tr{counter-increment:row}#onboarding-app #oa-body tbody th::before{content:counter(row);display:inline-block;min-width:22px;color:#6b7a75;font-weight:500;margin-right:6px;border-right:1px solid #d5dfda;padding-right:5px}#onboarding-app #oa-body thead th{background:#dbe6e0;font-size:11px;text-transform:uppercase;letter-spacing:.03em}#onboarding-app #oa-body ol li[aria-current]{font-weight:750}
+#panel-app #store-root .store-shell h2{color:#111!important}#panel-app #store-root .store-shell .store-head h2{font-size:17px!important}#timeline-panel .tl-note{font-size:10px;color:#ffd98a;background:#3a2b2b;border:1px solid #6b4a45;border-radius:5px;padding:4px 6px}
+#timeline-diff{white-space:pre-wrap;overflow-wrap:anywhere;font-size:11px;line-height:1.45}#store-categories{display:flex;gap:5px;flex-wrap:wrap;margin:4px 0 8px}#store-categories button{width:auto;padding:4px 8px;font-size:11px;background:#fff;color:#005a9e;border:1px solid #0067b8;border-radius:999px;font-weight:600}#store-categories button:hover{background:#e6f2fb}
+body.rail #byok-frame{display:none!important}
+</style>
+</head>
+<body>
+<aside>
+  <div class="brand">PseudoOS Studio<small>main window · simulated</small></div>
+  <div class="topbar"><b id="workspace-name">Spoke workspace</b><span class="sim">Simulated</span><select id="os-switch" aria-label="Switch OS"><option value="win11">Windows 11</option><option value="win7">Windows 7</option><option value="win10">Windows 10</option><option value="mac">macOS</option><option value="winxp">Windows XP</option><option value="android">Android</option><option value="ios">iOS</option></select></div>
+  <button id="demo-90" class="demo-btn" type="button">Start with Business Digital Twin</button>
+  <button id="timeline-toggle" class="demo-btn" type="button" aria-pressed="false">◫ Parallel Universes timeline</button>
+  <details id="script-box">
+    <summary>OS scripting console</summary>
+    <p class="small">Program the live PseudoOS: your script receives <code>os</code>, the same engine API as <code>window.frames[0].pseudoOS</code> (snapshot, load, dispatch, batch, record, finish, getState, stop, subscribe). It runs in the real engine and is recorded on the timeline.</p>
+    <textarea id="os-script" rows="6" aria-label="OS script">const before = os.snapshot();
+os.dispatch({ type: 'create', file: { id: 'script-note', name: 'script-note.txt', folder: 'Documents', body: 'Created by an OS script' } });
+os.dispatch({ type: 'open', app: 'files', pane: 'Documents', selected: 'script-note' });
+return { filesBefore: before.files.length, filesAfter: os.snapshot().files.length, front: os.snapshot().windows.at(-1).app };</textarea>
+    <button id="os-script-run" type="button">Run script</button>
+    <p id="os-script-status" class="small" role="status"></p>
+  </details>
+  <iframe id="byok-frame" src="./byok.html" title="Optional OpenRouter API key (BYOK)" sandbox="allow-scripts" style="width:100%;height:186px;flex:0 0 auto;border:0;border-radius:9px;background:#0f3032"></iframe>
+  <div id="menu-view">
+    <nav id="nav">
+      <div class="group">Create</div>
+      <button data-case="biz"><span class="ico">▣</span><span><b>Business Digital Twin</b><small>Describe a business, role or workflow — get a scripted workday</small></span></button>
+      <button data-case="app"><span class="ico">▤</span><span><b>App Prototyping &amp; Store</b><small>Prompt or import an app; install it into the OS</small></span></button>
+      <button data-case="launch"><span class="ico">●</span><span><b>Product Launch Video</b><small>Upload a captured app, generate a playable launch scene</small></span></button>
+      <div class="group">Operate</div>
+      <button data-case="agent"><span class="ico">✦</span><span><b>AI Agent Playground</b><small>Watch an agent work inside the OS on three example tasks</small></span></button>
+      <div class="group">Learn</div>
+      <button data-case="onboard"><span class="ico">✎</span><span><b>Employee Onboarding</b><small>Learn a niche tool with native in-app tutorials</small></span></button>
+    </nav>
+  </div>
+
+  <div id="panel-view" hidden>
+    <div class="panel-head"><button class="back" type="button" data-back aria-label="Back to menu">←</button><b id="panel-title">Tool</b><span class="sim">Simulated</span><button id="undo-run" class="undo" type="button" disabled>Undo run</button><button id="rail-toggle" class="rail-toggle" type="button" aria-label="Collapse sidebar to 52px rail" title="Collapse sidebar">⇤</button></div>
+
+    <div class="panel" id="panel-biz">
+      <h2 tabindex="-1">Business Digital Twin</h2>
+      <p class="sub">Describe a business, role or workflow. In this public static demo, reviewed cached examples replay instantly; live generation and website research run only in the local Studio app.</p>
+      <label>Describe the business, role or workflow<textarea id="clone-prompt" rows="4" placeholder="apple.com&#10;a freelance video editor handling client revisions&#10;an average office worker&#10;a photographer using Photoshop"></textarea></label>
+      <p class="examples">Cached public examples (click to replay instantly). Other examples need the local Studio app; this static build has no live generation:</p>
+      <div class="row wrap" id="biz-examples">
+        <button class="secondary" type="button" data-biz-example="apple.com">apple.com</button>
+        <button class="secondary" type="button" data-biz-example="a freelance video editor handling client revisions">a freelance video editor</button>
+        <button class="secondary" type="button" data-biz-example="an average office worker">an average office worker (local only)</button>
+        <button class="secondary" type="button" data-biz-example="a photographer using Photoshop">a photographer using Photoshop (local only)</button>
+      </div>
+      <button id="clone-run" type="button">Generate workplace</button>
+      <button id="flagship-open" class="secondary" type="button" hidden>Open interactive performance workday · Authored demo</button>
+      <p class="examples" hidden>Authored flagship demo (not generated from the prompt): Copper Lantern Games · inspect frame captures, compare a matched baseline, queue a controlled benchmark, attach measured evidence and record a disposition.</p>
+      <p id="clone-status" class="small" role="status"></p>
+      <div id="clone-results" class="clone-results"></div>
+      <button id="clone-next" type="button" hidden>Walk through the case</button>
+      <div id="biz-legacy" hidden>
+        <div class="row"><button id="biz-spoke" type="button">Try Spoke</button><button id="biz-custom" class="secondary" type="button">Use my website</button></div>
+        <div id="biz-custom-box" hidden>
+          <label>Public homepage URL<input id="biz-url" placeholder="https://example.com"></label>
+          <label>Short description <span class="small">(optional)</span><textarea id="biz-desc" placeholder="What does the company do?"></textarea></label>
+          <button id="biz-generate" type="button">Research & preview</button>
+        </div>
+        <div id="biz-found" class="found"></div>
+        <label>Approval threshold (£)<input id="biz-threshold" type="number" value="100" min="0"></label>
+        <label>Suggested work<select id="biz-workflow"><option value="quote">Review quote over threshold</option></select></label>
+        <div class="row"><button id="biz-run" type="button">Show me once</button><button id="biz-record" class="secondary" type="button">Record my version</button></div>
+        <p id="biz-result" class="small" role="status"></p>
+        <div id="biz-generated"></div>
+      </div>
+    </div>
+
+    <div class="panel" id="panel-record">
+      <h2 tabindex="-1">Record Once, Run Anywhere</h2>
+      <p class="sub">Teach a task and replay it on another interface</p>
+      <div class="row"><button id="rec-try" type="button">Try a recording</button><button id="rec-record" class="secondary" type="button">Record my steps</button></div>
+      <span id="rec-indicator" class="rec-dot" hidden>● Recording</span>
+      <p id="rec-preview-label" class="small"></p>
+      <ol id="rec-steps" class="steps"></ol>
+      <label>Replay on<select id="rec-os"><option value="win7">Windows 7</option><option value="win10">Windows 10</option><option value="mac">macOS</option><option value="winxp">Windows XP</option><option value="android">Android</option><option value="ios">iOS</option></select></label>
+      <label>Run on another job<select id="rec-job"><option value="J-105">J-105 · Sam Patel · Wheel repair</option></select></label>
+      <label class="check-line"><input id="rec-pause-final" type="checkbox"> Pause before final action</label>
+      <div class="row"><button id="rec-replay" type="button">Replay on second job</button><button id="rec-make-clip" class="secondary" type="button">Make launch clip</button></div>
+      <div class="row"><button id="rec-continue" class="secondary" type="button" hidden>Continue replay</button><button id="rec-take" class="secondary" type="button" hidden>Take over</button></div>
+      <div id="rec-proof"></div>
+      <div class="row" id="rec-proof-actions" hidden><button id="rec-open-jobs" class="secondary" type="button">Open changed Jobs</button><button id="rec-open-draft" class="secondary" type="button">Open draft</button></div>
+      <ol id="rec-log" class="steps" aria-label="Replay run log"></ol>
+      <p id="rec-result" class="small" role="status"></p>
+    </div>
+
+    <div class="panel" id="panel-app">
+      <h2 tabindex="-1">App Prototyping &amp; Store</h2>
+      <p class="sub">Describe an app and research its capabilities, or import an existing package. Add it to the OS from the Store.</p>
+      <div id="store-categories" aria-label="Store categories">
+        <button type="button" data-store-cat="a timeline video editor for a wedding film studio">▶ Video editors</button>
+        <button type="button" data-store-cat="a photo editor for portraits and retouching">◫ Photo editors</button>
+        <button type="button" data-store-cat="an automation workflow for invoices with webhooks">⚙ Automation</button>
+      </div>
+      <div id="store-root"></div>
+      <details id="legacy-app-tools">
+        <summary>Import an existing app package (demo.json) or screenshots</summary>
+        <label>Mode<select id="app-mode"><option value="import">Import app / demo.json</option><option value="describe">Describe (legacy template demo)</option><option value="shots">Screenshots</option></select></label>
+        <div id="app-describe-box" hidden>
+          <label>Describe a repair-queue app <span class="small">(template demo only)</span><textarea id="app-desc">Build a repair queue where I can review a quote and book collection.</textarea></label>
+        </div>
+        <div id="app-import-box">
+          <div class="row"><button id="app-sample" class="secondary" type="button">View sample package</button><button id="app-copy" class="secondary" type="button">Copy instructions</button></div>
+          <label>demo.json<textarea id="app-json" placeholder="Paste a demo.json package"></textarea></label>
+          <label>Choose file<input id="app-file" type="file" accept="application/json,.json"></label>
+          <button id="app-import" type="button">Validate & import demo.json</button>
+        </div>
+        <div id="app-shots-box" hidden>
+          <label>Add screenshots<input id="app-shots" type="file" accept="image/*" multiple></label>
+          <div id="app-shots-preview" class="small"></div>
+          <button id="app-shots-preview-btn" type="button">Preview guided walkthrough</button>
+        </div>
+        <div class="row wrap"><button id="app-preview" type="button">Preview app</button><button id="app-add" class="secondary" type="button" disabled>Add to workspace</button><button id="app-launch-btn" class="secondary" type="button" hidden>Launch app</button></div>
+        <div id="app-preview-box"></div>
+        <p id="app-result" class="small" role="status"></p>
+        <p class="small">Legacy import validates the <b>demo.json v1</b> contract, dry-runs the replay, then previews the app in a PseudoOS-style window. Edits persist in localStorage; <b>Add to workspace</b> installs demoapp.csv and the board page at spoke.local/app.</p>
+      </details>
+    </div>
+
+    <div class="panel" id="panel-launch">
+      <h2 tabindex="-1">Product Launch Video</h2>
+      <p class="sub">Copy the capture skill into your own software, upload the captured states, or prompt a launch video for an app.</p>
+      <div id="launch-studio-root"></div>
+      <details id="legacy-launch-tools">
+        <summary>Legacy session replay tools (JSON session export)</summary>
+        <div class="row"><button id="launch-example" type="button">Watch example</button><button id="launch-live" class="secondary" type="button">Try it live</button></div>
+        <label>Source<select id="launch-source"><option value="lastRun">Last successful run</option><option value="current">Current workspace copy</option><option value="app">Installed app</option><option value="prepared">Prepared Spoke example</option></select></label>
+        <label>Format<select id="launch-format"><option value="portrait">Portrait 9:16</option><option value="landscape">Landscape 16:9</option></select></label>
+        <p id="launch-story" class="small">Story scenes are populated from the selected source. Captions and OS are editable.</p>
+        <div class="scene"><span>1</span><input id="scene-cap-0" aria-label="Scene 1 caption" maxlength="120"><select id="scene-os-0" aria-label="Scene 1 OS"></select></div>
+        <div class="scene"><span>2</span><input id="scene-cap-1" aria-label="Scene 2 caption" maxlength="120"><select id="scene-os-1" aria-label="Scene 2 OS"></select></div>
+        <div class="scene"><span>3</span><input id="scene-cap-2" aria-label="Scene 3 caption" maxlength="120"><select id="scene-os-2" aria-label="Scene 3 OS"></select></div>
+        <div class="row wrap"><button id="launch-preview" type="button">Preview launch</button><button id="launch-take" class="secondary" type="button" disabled>Take control</button><button id="launch-download" class="secondary" type="button" disabled>Download session data</button></div>
+        <div class="row"><button id="launch-pause" class="secondary" type="button" disabled>Pause</button><button id="launch-resume" class="secondary" type="button" disabled>Resume</button></div>
+        <div class="row"><select id="launch-replay-select" aria-label="Replay scene"><option value="0">Scene 1</option><option value="1">Scene 2</option><option value="2">Scene 3</option></select><button id="launch-replay-scene" class="secondary" type="button" disabled>Replay scene</button></div>
+        <button id="launch-close" class="secondary" type="button" hidden>Close preview</button>
+        <p id="launch-caption" class="small" role="status"></p>
+      </details>
+    </div>
+
+    <div class="panel" id="panel-agent">
+      <h2 tabindex="-1">AI Agent Playground</h2>
+      <p class="sub">Pick one of three example tasks and watch the scripted agent work inside the live OS. No model call: fixed script, real engine actions.</p>
+      <div id="agent-playground-root"></div>
+      <details id="legacy-agent-tools">
+        <summary>Legacy Spoke quote-policy agent checks</summary>
+        <label>Task<textarea id="agent-task">Prepare Maya's quote, follow the shop's approval policy and draft a reply. Don't send it.</textarea></label>
+        <div id="agent-checks"></div>
+        <div class="row"><button id="agent-run" type="button">Run agent</button><button id="agent-complicate" class="secondary" type="button">Change quote to 145</button></div>
+        <div class="row"><button id="agent-take" class="secondary" type="button">Take over</button><button id="agent-compare" class="secondary" type="button">Compare with original</button></div>
+        <p id="agent-result" class="small" role="status"></p>
+      </details>
+    </div>
+
+    <div class="panel" id="panel-parallel">
+      <h2 tabindex="-1">Parallel Universes</h2>
+      <p class="sub">Run the same fictional £145 job under two review thresholds. Your current workspace stays parked.</p>
+      <div class="row"><label>Threshold A (£)<input id="par-a" type="number" value="100"></label><label>Threshold B (£)<input id="par-b" type="number" value="150"></label></div>
+      <div class="row"><button id="par-compare" type="button">Compare</button><button id="par-play-a" class="secondary" type="button">View A</button><button id="par-play-b" class="secondary" type="button">View B</button></div>
+      <div class="row"><button id="par-prev" class="secondary" type="button">◀ Step</button><button id="par-next" class="secondary" type="button">Step ▶</button></div>
+      <div id="par-step" class="small" aria-live="polite"></div>
+      <div id="par-diff"></div>
+      <div class="row"><button id="par-continue" class="secondary" type="button">Continue from B as new workspace</button><button id="par-original" class="secondary" type="button">Return to original</button></div>
+      <p id="par-result" class="small" role="status"></p>
+    </div>
+
+    <div class="panel" id="panel-onboard">
+      <h2 tabindex="-1">Employee Onboarding</h2>
+      <p class="sub">OpenRefine-inspired venue data cleanup · a niche tool simulation loaded from an imported onboarding skill.</p>
+      <div id="onboarding-root"></div>
+      <details id="legacy-onboard-tools">
+        <summary>Legacy Spoke service-adviser onboarding</summary>
+        <p class="sub">Service adviser · Spoke, a fictional bike shop</p>
+        <label id="onboard-mode-field">Mode<select id="onboard-mode"><option value="practice">Practice</option><option value="assessment">Assessment</option></select></label>
+        <button id="onboard-start" type="button">Start first day</button>
+        <div id="onboard-brief" class="card" hidden><b id="onboard-brief-title"></b><p id="onboard-assignment"></p><p id="onboard-policy-text" hidden><b>Policy:</b> Quotes over £100 need a second review before the customer receives them. All emails stay as drafts until a person reviews them.</p></div>
+        <div id="onboard-actions" class="row wrap" hidden><button id="onboard-policy" class="secondary" type="button">Open policy</button><button id="onboard-draft" class="secondary" type="button">Open Mail</button></div>
+        <section class="card" id="onboard-jobs" aria-label="Spoke Jobs" hidden>
+          <b>Spoke Jobs · repair queue</b>
+          <label>Job record<select id="onboard-job"></select></label>
+          <div id="onboard-record" hidden>
+            <p id="onboard-details"></p>
+            <div id="onboard-decision">
+              <label>Quote decision<select id="onboard-route"><option value="">Choose a decision</option><option value="In review">Request second review</option><option value="Quote ready">Mark quote ready</option></select></label>
+              <div class="row wrap"><button id="onboard-save" class="secondary" type="button" disabled>Save decision</button><button id="onboard-submit" type="button">Submit for approval</button></div>
+            </div>
+          </div>
+          <p id="onboard-consequence" role="status" hidden></p>
+        </section>
+        <p id="onboard-msg" class="small" role="status"></p>
+        <div id="onboard-checks" aria-label="Work evidence" hidden></div>
+        <button id="onboard-hint" class="secondary" type="button" hidden>Ask for help</button>
+        <p id="onboard-hint-text" class="small" role="status" hidden></p>
+        <button id="onboard-retry" class="secondary" type="button" hidden>Retry missed task</button>
+        <button id="onboard-finish" class="secondary" type="button" hidden>Choose another mode</button>
+      </details>
+    </div>
+
+    <div class="panel" id="panel-support">
+      <h2 tabindex="-1">IT Support Simulator</h2>
+      <p class="sub">Diagnose a ticket and prove the fix</p>
+      <div class="card"><b id="support-ticket-title">Ticket SUP-2041 · P2</b><p id="support-ticket-desc">My job alerts stopped appearing, but new jobs are still arriving.</p><div id="support-ticket-meta" class="support-meta"></div><ul id="support-ticket-history" class="support-history"></ul></div>
+      <div id="support-closed"></div>
+      <div id="support-work">
+        <label>Difficulty<select id="support-diff"><option value="guided">Guided · show a checklist</option><option value="independent">Independent · ticket only</option></select></label>
+        <div class="row"><button id="support-repro" type="button">Reproduce</button><button id="support-settings" class="secondary" type="button">Open Settings</button></div>
+        <div id="support-guided" class="check-row"></div>
+        <div id="support-independent" class="check-row" hidden></div>
+        <div class="row"><button id="support-checks" class="secondary" type="button">Run device checks</button><button id="support-verify" type="button">Verify fix</button></div>
+        <div id="support-check-results"></div>
+        <div id="support-evidence"></div>
+        <label>Root cause<select id="support-cause-select"><option value="">Select the root cause…</option><option value="quiet">Do not disturb / Focus</option><option value="silent">Silent mode / Mute</option><option value="permission">App notification permission denied</option><option value="channel">Job alerts channel muted</option><option value="battery">Battery restriction</option></select></label>
+        <label>Action taken<textarea id="support-action" rows="2" placeholder="What did you change, and where?"></textarea></label>
+        <label>Result / evidence<textarea id="support-result-note" rows="2" placeholder="What proved the fix?"></textarea></label>
+        <div class="row"><button id="support-close" class="secondary" type="button">Close ticket with evidence</button></div>
+      </div>
+      <div class="row"><button id="support-reset" class="secondary" type="button">Reset ticket</button><button id="support-alt" class="secondary" type="button">Try another cause</button></div>
+      <p id="support-result" class="small" role="status"></p>
+    </div>
+  </div>
+
+  <div id="timeline-panel" hidden>
+    <div class="panel-head"><b>Parallel Universes timeline</b><button id="timeline-close" class="undo" type="button">Close</button></div>
+    <p class="small">Every action in the OS is recorded. Scrub, restore or compare without losing the live workspace.</p>
+    <div class="row"><button id="timeline-live" class="secondary" type="button">Return live</button><button id="timeline-restore" type="button">Restore selected</button></div>
+    <label>Position <span id="timeline-pos" class="small">0 / 0</span><input id="timeline-range" type="range" min="0" max="0" value="0"></label>
+    <div class="row"><button id="timeline-prev" class="secondary" type="button">◀ Prev</button><button id="timeline-next" class="secondary" type="button">Next ▶</button></div>
+    <p id="timeline-mode" class="tl-note">Preview: selected recorded position · the live workspace is parked until Return live.</p>
+    <div id="timeline-summary" class="card small"></div>
+    <div id="timeline-live-summary" class="card small"></div>
+    <label>Compare A <select id="timeline-a"></select></label>
+    <label>Compare B <select id="timeline-b"></select></label>
+    <button id="timeline-compare" class="secondary" type="button">Compare A / B</button>
+    <div id="timeline-diff" class="small"></div>
+  </div>
+  <div class="note">Local prototype. PseudoOS is pre-existing; this Studio shell and five creation experiences plus the Parallel Universes timeline are new hackathon work. <span>Public static demo · cached Twin examples · live generation runs locally.</span></div>
+</aside>
+<button id="focus-exit" type="button" title="Exit focus view">← Studio</button>
+<main>
+  <div id="onboarding-app" hidden aria-label="OpenRefine-inspired venue cleanup app">
+    <div class="lp-bar"><b id="oa-title">OpenRefine-style venue cleanup</b><span class="sim">Simulated niche tool · loaded from skill</span><button id="oa-tutorial" type="button">Tutorial highlights: on</button><button id="oa-close" class="undo" type="button">Close</button></div>
+    <div id="oa-body"></div>
+  </div>
+  <div id="launch-player" hidden aria-label="Launch video player">
+    <div class="lp-bar"><b id="lp-title">Launch video</b><span id="lp-scene-label" class="sim"></span><button id="lp-close" class="undo" type="button">Close</button></div>
+    <div class="lp-viewport"><div id="lp-stage" data-os="win11">
+      <div id="lp-desktop"><div id="lp-world"><div id="lp-window"><div id="lp-wintitle"></div><div id="lp-screen"></div></div></div></div>
+      <div id="lp-fx"></div><div id="lp-caption"></div><div id="lp-transition"></div>
+      <div id="lp-osmark">PseudoOS</div>
+    </div></div>
+    <div class="lp-controls"><button id="lp-prev" class="secondary" type="button">◀</button><button id="lp-play" type="button">Play</button><button id="lp-next" class="secondary" type="button">▶</button><input id="lp-range" type="range" min="0" max="0" value="0" aria-label="Launch timeline"><span id="lp-time" class="small"></span><button id="lp-export" class="secondary" type="button">Export timeline JSON</button></div>
+    <div id="lp-scenes" class="small"></div>
+  </div>
+  <div id="factory-runtime" hidden aria-label="Installed app runtime">
+    <div class="fr-title"><b id="fr-name">App</b><span class="sim">Simulated installed app</span><button id="fr-close" class="undo" type="button">Close</button></div>
+    <div id="fr-body"></div>
+  </div>
+  <div id="flagship-guide" role="region" aria-label="Authored demo guidance" hidden>
+    <strong>Authored demo</strong>
+    <p id="flagship-cue">Start with Issue PERF-184 to review the QA report and release criteria, then inspect the frame captures.</p>
+    <button id="flagship-issue" type="button">Open Issue PERF-184</button>
+  </div>
+  <iframe id="main-frame" src="./os/?desktop&clean&os=win11" title="PseudoOS main window"></iframe><div id="app-launch" hidden></div>
+  <div id="launch-stage" hidden>
+    <div id="launch-cut" role="group" aria-label="Launch output frame">
+      <div id="launch-safe">
+        <div id="launch-slate"><span id="launch-shot"></span><span id="launch-bounds"></span></div>
+        <div id="launch-picture"><iframe id="launch-frame" title="Launch scene workspace" tabindex="-1" inert></iframe></div>
+        <p id="launch-focus"></p>
+        <p id="launch-on-frame"></p>
+      </div>
+    </div>
+  </div>
+</main>
+<script type="module" src="./studio.js"></script>
+</body>
+</html>

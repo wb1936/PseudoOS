@@ -1,0 +1,24 @@
+{
+  "format": "pseudoos.onboarding.skill",
+  "version": 1,
+  "id": "venue-city-cleanup",
+  "rows": [
+    ["V-201", "Harbour Room", "Bristol"],
+    ["V-202", "Lantern Hall", "bristol "],
+    ["V-203", "Orchard House", "Bath"],
+    ["V-204", "Foundry Annex", "bristol "],
+    ["V-205", "Riverside Room", "Bath"]
+  ],
+  "variant": "bristol ",
+  "canonical": "Bristol",
+  "demo": [
+    { "type": "import" },
+    { "type": "facet", "column": "City" },
+    { "type": "filter", "value": "bristol " },
+    { "type": "edit", "id": "V-202", "value": "Bristol" },
+    { "type": "edit", "id": "V-204", "value": "Bristol" },
+    { "type": "clear" },
+    { "type": "export" }
+  ],
+  "expectedCsv": "Venue ID,Venue,City\nV-201,Harbour Room,Bristol\nV-202,Lantern Hall,Bristol\nV-203,Orchard House,Bath\nV-204,Foundry Annex,Bristol\nV-205,Riverside Room,Bath"
+}

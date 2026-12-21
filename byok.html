@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Optional OpenRouter key (BYOK)</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:10px;background:#0f3032;color:#e9f4ef;font:12px/1.4 system-ui,Segoe UI,sans-serif}
+b{display:block;font-size:12px;color:#f1fbf6}
+b span{font-weight:500;color:#9fc6ba}
+p{margin:5px 0;color:#b8d4ca;font-size:10px;line-height:1.4}
+label{display:block;margin:7px 0 3px;font-size:10px;font-weight:700;color:#9fc6ba}
+input{width:100%;padding:6px 8px;border-radius:6px;border:1px solid #5a8b80;background:#0d2b2d;color:#edf8f3;font:inherit}
+.row{display:flex;gap:6px;margin-top:7px}
+button{flex:1;padding:6px 8px;border-radius:6px;border:1px solid #176b60;background:#176b60;color:#edf8f3;font:inherit;font-weight:650;cursor:pointer}
+button:hover{background:#0d4d45}
+button.secondary{background:#234b4b;border-color:#3b6b65}
+#or-status{min-height:26px;margin:6px 0 0;color:#d7eee4;font-size:10px;overflow-wrap:anywhere}
+</style>
+</head>
+<body>
+<section aria-label="Optional OpenRouter API key">
+  <b>OpenRouter key <span>optional · BYOK</span></b>
+  <p>Direct browser call to OpenRouter from this isolated frame. The key is held in memory only: not saved, not sent to this site, and never echoed. This static demo has no server-side forwarding.</p>
+  <label for="or-key">OpenRouter API key</label>
+  <input id="or-key" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="sk-or-v1-…">
+  <div class="row">
+    <button id="or-test" type="button">Test key directly</button>
+    <button id="or-clear" class="secondary" type="button">Clear key</button>
+  </div>
+  <p id="or-status" role="status"></p>
+</section>
+<script>
+(() => {
+  const input = document.getElementById('or-key');
+  const status = document.getElementById('or-status');
+  let key = '';
+  const redact = (value) => {
+    let text = String(value || '');
+    if (key) text = text.split(key).join('[redacted]');
+    return text.replace(/sk-or-[A-Za-z0-9_-]+/g, '[redacted]').slice(0, 300);
+  };
+  const setStatus = (value) => { status.textContent = redact(value); };
+  input.addEventListener('input', () => { key = input.value.trim(); });
+  document.getElementById('or-clear').addEventListener('click', () => {
+    key = '';
+    input.value = '';
+    setStatus('Key cleared from memory.');
+  });
+  document.getElementById('or-test').addEventListener('click', async () => {
+    key = input.value.trim();
+    if (!key) { setStatus('Enter a key first.'); return; }
+    setStatus('Sending a minimal direct request to OpenRouter…');
+    try {
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', authorization: 'Bearer ' + key },
+        body: JSON.stringify({ model: 'openrouter/auto', messages: [{ role: 'user', content: 'Reply with OK.' }], max_tokens: 8 }),
+      });
+      const body = await res.json().catch(() => ({}));
+      const detail = body?.error?.message || body?.choices?.[0]?.message?.content || body?.model || '';
+      setStatus('OpenRouter HTTP ' + res.status + (detail ? ' · ' + detail : ''));
+    } catch (error) {
+      setStatus('Direct browser request failed: ' + error.message + ' (CORS or network). Key remains only in this frame.');
+    }
+  });
+})();
+</script>
+</body>
+</html>

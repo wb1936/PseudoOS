@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>External browsing disabled in static demo</title>
+<style>
+body{margin:0;padding:24px;background:#f6f8fa;color:#17222b;font:15px/1.5 system-ui,Segoe UI,sans-serif}
+h1{font-size:18px;margin:0 0 8px}
+p{margin:8px 0}
+code{background:#e7edf2;padding:2px 5px;border-radius:4px;overflow-wrap:anywhere}
+a{color:#0b5cad}
+</style>
+</head>
+<body>
+<h1>External browsing disabled in this static demo</h1>
+<p>The public demo does not run the local Studio browser proxy. Requested address:</p>
+<p><code id="url"></code></p>
+<p><a id="open" target="_blank" rel="noopener noreferrer">Open externally</a></p>
+<script>
+(() => {
+  const raw = new URLSearchParams(location.search).get('url') || '';
+  let safe = '';
+  try {
+    const u = new URL(raw);
+    if (/^https?:$/.test(u.protocol)) safe = u.href;
+  } catch {}
+  document.getElementById('url').textContent = safe || raw || '(none)';
+  const link = document.getElementById('open');
+  if (safe) {
+    link.href = safe;
+    link.textContent = 'Open externally: ' + safe;
+  } else {
+    link.hidden = true;
+  }
+})();
+</script>
+</body>
+</html>

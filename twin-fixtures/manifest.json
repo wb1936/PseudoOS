@@ -1,0 +1,18 @@
+{
+  "mode": "cached-reviewed-examples",
+  "note": "Public demo replays reviewed pre-generated Digital Twin examples. Internal people, records and workflows are fictional.",
+  "examples": [
+    {
+      "query": "apple.com",
+      "file": "apple.json",
+      "company": "Apple",
+      "workflows": 3
+    },
+    {
+      "query": "a freelance video editor handling client revisions",
+      "file": "video-editor.json",
+      "company": "Morrow Cut Studio",
+      "workflows": 3
+    }
+  ]
+}

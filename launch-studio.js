@@ -1,7 +1,7 @@
 // F06 Launch Studio: prompt → app package → cinematic OS scene timeline, plus a zip-less skill package parser.
 // Deterministic and offline: no network, no model, no external deps. Pure browser + Node ESM.
 
-import { ARCHETYPES, createApp, replayApp, validateApp } from './app-factory.js';
+import { ARCHETYPES, createApp, replayApp, validateApp } from './app-factory.js?v=mxwrwird';
 
 export const OS_SYSTEMS = ['win11', 'win10', 'win7', 'winxp', 'mac', 'android', 'ios'];
 export const CAMERAS = ['static', 'push-in', 'pull-out', 'pan-left', 'pan-right', 'focus', 'tilt-up'];

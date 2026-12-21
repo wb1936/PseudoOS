@@ -7,9 +7,9 @@ import {
   validateDemoPackage,
   makeDescribedDemo,
 } from './demos.js';
-import { createApp, planApp, validateApp, replayApp, applyAppAction } from './app-factory.js';
-import { mount as mountStore } from './store.js';
-import { createLaunchPlan, parseSkillPackage, validateTimeline } from './launch-studio.js';
+import { createApp, planApp, validateApp, replayApp, applyAppAction } from './app-factory.js?v=mxwrwird';
+import { mount as mountStore } from './store.js?v=mxwrwird';
+import { createLaunchPlan, parseSkillPackage, validateTimeline } from './launch-studio.js?v=mxwrwird';
 import { scenarios as agentScenarios, runScenario as runAgentScenario } from './agent-playground.js';
 import { importOnboardingSkill, applyOnboarding, checkpointOnboarding, resumeOnboarding, renderOnboarding } from './onboarding.js';
 
@@ -140,6 +140,7 @@ function watchOs(os) {
 function onLiveState(state, actions, os) {
   liveState = state;
   liveOs = state.os;
+  scheduleStoreWindow();
   if (!timelineRestoring) recordTimeline(state, actions?.at?.(-1));
   if (!actions.length && parallelWorkspaceLabel) {
     parallelWorkspaceLabel = null;
@@ -2902,9 +2903,9 @@ function orderCanvas(root, meta) {
   draw(last);
 }
 function renderFactoryRuntime() {
-  const root = document.getElementById('fr-body');
+  const root = factoryRuntime.querySelector('#fr-body');
   if (!root || !factoryPkg || !factoryState) return;
-  document.getElementById('fr-name').textContent = factoryPkg.app.name + ' · ' + factoryPkg.app.archetype;
+  factoryRuntime.querySelector('#fr-name').textContent = factoryPkg.app.name + ' · ' + factoryPkg.app.archetype;
   root.replaceChildren();
   const meta = frEl('details', { class: 'fr-panel' },
     frEl('summary', { text: 'How this app was planned · ' + (factoryPkg.plan?.capabilities || []).length + ' capabilities' }),
@@ -2978,23 +2979,64 @@ function renderFactoryRuntime() {
   root.append(stage);
   root.append(frEl('div', { class: 'fr-panel' }, frEl('b', { text: 'State log' }), frEl('div', { class: 'fr-log', text: factoryLog.length ? factoryLog.join('\n') : 'No edits yet. Use the actions above or click Reset.' })));
 }
-function openFactoryRuntime() {
-  const el = document.getElementById('factory-runtime');
-  if (!el) return;
-  el.hidden = false;
+const factoryRuntime = document.getElementById('factory-runtime');
+const storeSessions = new Map();
+const runtimeCSS = [...document.querySelector('style').sheet.cssRules]
+  .filter(r => /^(#factory-runtime|#fr-|\.fr-)/.test(r.selectorText || ''))
+  .map(r => r.cssText).join('\n');
+let storeHost, storeFrame;
+function scheduleStoreWindow() {
+  cancelAnimationFrame(storeFrame);
+  storeFrame = requestAnimationFrame(syncStoreWindow);
+}
+function syncStoreWindow() {
+  const browser = liveState?.windows.findLast(w => w.app === 'browser' && w.pane?.startsWith('store.local/'));
+  const session = browser && storeSessions.get(browser.pane);
+  const page = session && frame.contentDocument?.querySelector(`[data-window="${CSS.escape(String(browser.id))}"] .web-page`);
+  if (page && storeHost?.parentNode === page && factoryPkg === session.pkg) return;
+  if (storeHost) {
+    storeHost.parentElement?.classList.remove('studio-installed');
+    storeHost.remove();
+    storeHost = null;
+  }
+  if (factoryPkg) Object.assign(storeSessions.get(factoryPageUrl(factoryPkg)), {state:factoryState, log:factoryLog});
+  if (!page) return;
+  factoryPkg = session.pkg;
+  factoryState = session.state;
+  factoryLog = session.log;
+  const doc = page.ownerDocument;
+  if (!doc.getElementById('studio-store-style')) {
+    const style = doc.createElement('style');
+    style.id = 'studio-store-style';
+    style.textContent = '.web-page.studio-installed{padding:0!important;overflow:hidden!important;position:relative}.studio-installed>:not(.store-host){display:none!important}.store-host{position:absolute;inset:0}';
+    doc.head.append(style);
+  }
+  page.classList.add('studio-installed');
+  storeHost = doc.createElement('div');
+  storeHost.className = 'store-host';
+  page.append(storeHost);
+  const shadow = storeHost.attachShadow({mode:'open'});
+  shadow.append(frEl('style',{text:runtimeCSS + `
+    *{box-sizing:border-box}#factory-runtime{inset:0;max-height:none;border:0;border-radius:0;box-shadow:none}
+    button{font:inherit;cursor:pointer;color:#efffff;background:#17695f;border:0;border-radius:5px;padding:6px 10px}button:disabled{opacity:.45;cursor:default}summary{cursor:pointer}
+    .fr-title{padding:8px 14px}.fr-title .sim{font-size:11px;color:#b4d6d3}#fr-close{background:#324c51}
+    #fr-body{flex:1;min-height:0;align-content:start}.fr-track{height:54px}.fr-clip{top:23px;height:26px;font-size:12px}
+    .fr-layer{padding:9px}.fr-layer input{accent-color:#51d4ba}.fr-actions button{font-size:13px}
+  `}),factoryRuntime);
+  factoryRuntime.hidden = false;
   renderFactoryRuntime();
 }
-document.getElementById('fr-close')?.addEventListener('click', () => { document.getElementById('factory-runtime').hidden = true; });
+factoryRuntime.querySelector('#fr-close').addEventListener('click', () => {
+  const w = liveState.windows.findLast(w => w.app === 'browser' && w.pane === factoryPageUrl(factoryPkg));
+  if (w) frame.contentWindow.pseudoOS.dispatch({type:'closeTab',id:w.id,index:w.position});
+});
 function factoryPageUrl(pkg) { return 'store.local/' + pkg.app.id; }
 async function installFactoryApp(payload) {
   const pkg = payload?.pkg;
   const check = validateApp(pkg);
   if (!check.ok) return { ok: false, errors: check.errors };
-  factoryPkg = structuredClone(pkg);
-  factoryState = structuredClone(pkg.state);
-  factoryLog = ['Installed ' + pkg.app.name + ' from PseudoOS Store'];
   const current = await captureCurrentState();
-  const state = hasSpoke(current.state) ? structuredClone(current.state) : spokeState({ jobsPage: true });
+  const state = structuredClone(current.state);
   const url = factoryPageUrl(pkg);
   state.pages = (state.pages || []).filter((p) => p.url !== url);
   state.pages.push({ url, title: pkg.app.name, body: 'Installed app from the simulated Microsoft Store · ' + pkg.app.archetype + ' · ' + (pkg.plan?.capabilities || []).join(', ') + '. Use the installed app runtime to edit its state.', display: 'chart' });
@@ -3002,23 +3044,23 @@ async function installFactoryApp(payload) {
   state.files = (state.files || []).filter((f) => f.id !== fileId);
   state.files.push({ id: fileId, name: pkg.app.id + '.json', body: JSON.stringify(pkg, null, 2), folder: 'Documents' });
   state.bookmarks = [...new Set([...(state.bookmarks || []), url])];
-  const os = await runState(state, current.os, [{ type: 'open', app: 'browser', pane: url }]);
+  const os = await runState(state, current.os, [{ type: 'open', app: 'browser', pane: url, mode:'max' }]);
   rememberLaunchRun({ start: current.state, steps: [{ type: 'open', app: 'browser', pane: url }], finalState: os.snapshot(), os: current.os, job: '', label: 'Installed ' + pkg.app.name, app: pkg });
-  openFactoryRuntime();
+  if (factoryPkg && factoryPageUrl(factoryPkg) === url) factoryPkg = null;
+  storeSessions.set(url,{pkg:structuredClone(pkg),state:structuredClone(pkg.state),log:['Installed ' + pkg.app.name + ' from PseudoOS Store']});
+  scheduleStoreWindow();
   setStatus('app-result', `Installed ${pkg.app.name}: ${pkg.app.archetype} · ${(pkg.plan?.capabilities || []).length} capabilities. Added ${pkg.app.id}.json and page ${url} to PseudoOS; the installed app runtime is open.`);
   return { ok: true, state: os.snapshot() };
 }
 function reopenFactoryApp(payload) {
   const pkg = payload?.pkg;
   if (!pkg) return;
-  factoryPkg = structuredClone(pkg);
-  if (!factoryState) factoryState = structuredClone(pkg.state);
-  factoryLog = ['Reopened ' + pkg.app.name + ' from Store'];
-  openFactoryRuntime();
-  try {
-    const os = frame.contentWindow?.pseudoOS;
-    if (os) os.dispatch({ type: 'open', app: 'browser', pane: factoryPageUrl(pkg) });
-  } catch (e) { console.warn('Store reopen navigation skipped:', e.message); }
+  const url = factoryPageUrl(pkg);
+  const os = frame.contentWindow.pseudoOS;
+  if (!os.snapshot().pages.some(p => p.url === url)) return installFactoryApp(payload);
+  if (!storeSessions.has(url)) storeSessions.set(url,{pkg,state:structuredClone(pkg.state),log:['Reopened ' + pkg.app.name]});
+  os.dispatch({ type:'open', app:'browser', pane:url, mode:'max' });
+  scheduleStoreWindow();
   setStatus('app-result', `Reopened ${pkg.app.name} from the Store (state kept in this session).`);
 }
 function initStore() {
@@ -3026,6 +3068,26 @@ function initStore() {
   if (!root || storeApi) return;
   try {
     storeApi = mountStore(root, {
+      onClear: async apps => {
+        const urls = new Set(apps.map(a=>factoryPageUrl(a.pkg)));
+        const files = new Set(apps.map(a=>'store-'+a.id));
+        const {state,os} = await captureCurrentState();
+        state.pages = state.pages.filter(p=>!urls.has(p.url));
+        state.bookmarks = state.bookmarks.filter(url=>!urls.has(url));
+        state.files = state.files.filter(file=>!files.has(file.id));
+        for (const w of state.windows.filter(w=>w.app==='browser')) {
+          for (const tab of [w,...w.others]) {
+            if (urls.has(tab.pane)) tab.pane = '';
+            for (const key of ['history','forward']) tab[key] = tab[key].filter(url=>!urls.has(url));
+          }
+        }
+        await runState(state,os,[],false);
+        factoryPkg = factoryState = null;
+        storeSessions.clear();
+        if (lastRun?.app && urls.has(factoryPageUrl(lastRun.app))) lastRun = null;
+        scheduleStoreWindow();
+        setStatus('app-result','');
+      },
       onInstall: installFactoryApp,
       onReopen: reopenFactoryApp,
       onGenerate: (payload) => setStatus('app-result', `Generated ${payload?.pkg?.app?.name || 'app'} (${payload?.pkg?.app?.archetype || '?'}) — review its capabilities, then install it into PseudoOS.`),

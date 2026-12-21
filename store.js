@@ -1,7 +1,7 @@
 // F03 Store: Microsoft Store-style "Add app" module.
 // UI-only: generation goes through app-factory.mjs (offline, deterministic), and PseudoOS snapshot
 // install/reopen is routed by the parent through callbacks. No network or model calls here.
-import { planApp, createApp, validateApp } from './app-factory.js';
+import { planApp, createApp, validateApp } from './app-factory.js?v=mxwrwird';
 
 export const STORAGE_KEY = 'pseudoos-studio.store.v1';
 export const ARCHETYPE_META = {
@@ -157,7 +157,7 @@ export function mount(root, options = {}) {
   const shell = make('section', { id: 'store-shell', class: 'store-shell', 'aria-label': 'Add apps' }, [
     make('div', { class: 'store-head' }, [
       make('h2', { id: 'store-title', text: 'Add apps' }),
-      make('span', { class: 'store-sim', text: 'Simulated Store' }),
+      make('button', { id: 'store-clear', class: 'store-btn secondary', type: 'button', text: 'Clear generations', hidden: true }),
     ]),
     make('p', { class: 'store-sub', text: 'Choose a starting point or type a brief. Review the local template before you build.' }),
     make('div', { class: 'store-prompt-row' }, [
@@ -255,7 +255,29 @@ export function mount(root, options = {}) {
       return make('li', { id: 'store-step-' + step.id, 'data-status': step.status, text: `${mark} ${step.label}${detail}` });
     }));
   }
+  const clearBtn = findEl(shell, 'store-clear');
+  clearBtn.addEventListener('click', async () => {
+    if (state.busy || state.apps.some(a => a.status === 'installing')) return;
+    if (!confirm('Remove all generated apps from this Store, including their packages and bookmarks in the current workspace? Other files and timeline history stay intact.')) return;
+    state.busy = true;
+    syncBusy();
+    renderCards();
+    try {
+      await options.onClear?.(state.apps.map(publicApp));
+      storage?.removeItem(STORAGE_KEY);
+      state.apps = [];
+      state.progress = [];
+      state.prompt = promptEl.value = '';
+      state.error = null;
+      preview.hidden = true;
+      renderProgress();
+      setStatus('Generated apps cleared.');
+    } catch (error) { setStatus(`Could not clear generated apps: ${error.message}`); }
+    finally { state.busy = false; syncBusy(); renderCards(); }
+  });
   function renderCards() {
+    clearBtn.hidden = !state.apps.length;
+    clearBtn.disabled = state.busy || state.apps.some(a => a.status === 'installing');
     if (!state.apps.length) {
       cardsEl.replaceChildren(make('p', { id: 'store-empty', class: 'store-empty', text: 'No apps yet. Describe an app above and select Generate app.' }));
       return;
@@ -276,7 +298,7 @@ export function mount(root, options = {}) {
       });
       const actions = [installBtn];
       if (app.status === 'installed') {
-        actions.push(make('button', { id: 'store-reopen-' + app.id, class: 'store-btn', type: 'button', text: 'Reopen', onClick: () => reopen(app.id) }));
+        actions.push(make('button', { id: 'store-reopen-' + app.id, class: 'store-btn', type: 'button', disabled: state.busy, text: 'Reopen', onClick: () => reopen(app.id) }));
       }
       return make('article', {
         id: 'store-card-' + app.id, class: 'store-card' + (app.status === 'error' ? ' bad' : ''), 'data-app': app.id, 'data-status': app.status,
